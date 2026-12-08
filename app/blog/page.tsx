@@ -12,13 +12,13 @@ export const metadata: Metadata = {
   description:
     "Archive of engineering notes, system design patterns, and programming tutorials by Widodo.",
   alternates: {
-    canonical: "/blog",
+    canonical: "/notes",
   },
   openGraph: {
     title: "Notes & Tech Articles — Widodo",
     description:
       "Archive of engineering notes, system design patterns, and programming tutorials by Widodo.",
-    url: "/blog",
+    url: "/notes",
   },
 };
 

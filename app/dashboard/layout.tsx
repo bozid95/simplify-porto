@@ -3,195 +3,86 @@
 import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import {
+  BarChart3,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  FolderKanban,
+  LogOut,
+  Menu,
+  User,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { cn } from "@/lib/utils";
 
-/* ─── Icons ─── */
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  exact?: boolean;
+};
 
-function MenuIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="4" x2="20" y1="12" y2="12" />
-      <line x1="4" x2="20" y1="6" y2="6" />
-      <line x1="4" x2="20" y1="18" y2="18" />
-    </svg>
-  );
-}
-
-function UserIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="8" r="5" />
-      <path d="M20 21a8 8 0 0 0-16 0" />
-    </svg>
-  );
-}
-
-function FolderIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
-    </svg>
-  );
-}
-
-function FileTextIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-      <path d="M10 13H8" />
-      <path d="M16 17H8" />
-      <path d="M16 13h-2" />
-    </svg>
-  );
-}
-
-function ExternalIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 3h6v6" />
-      <path d="M10 14 21 3" />
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-    </svg>
-  );
-}
-
-function LogOutIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" x2="9" y1="12" y2="12" />
-    </svg>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="text-muted-foreground/50"
-    >
-      <path d="m9 18 6-6-6-6" />
-    </svg>
-  );
-}
-
-function BarChartIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="12" x2="12" y1="20" y2="10" />
-      <line x1="18" x2="18" y1="20" y2="4" />
-      <line x1="6" x2="6" y1="20" y2="16" />
-    </svg>
-  );
-}
-
-/* ─── Nav items ─── */
-
-/* ─── Nav items ─── */
-
-const navItems = [
-  { href: "/dashboard", label: "Analytics", icon: BarChartIcon },
-  { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
-  { href: "/dashboard/projects", label: "Projects", icon: FolderIcon },
-  { href: "/dashboard/articles", label: "Articles", icon: FileTextIcon },
+const navGroups: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Overview",
+    items: [
+      {
+        href: "/dashboard",
+        label: "Analytics",
+        icon: BarChart3,
+        exact: true,
+      },
+    ],
+  },
+  {
+    title: "Content",
+    items: [
+      {
+        href: "/dashboard/projects",
+        label: "Projects",
+        icon: FolderKanban,
+      },
+      {
+        href: "/dashboard/articles",
+        label: "Articles",
+        icon: FileText,
+      },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      {
+        href: "/dashboard/profile",
+        label: "Profile",
+        icon: User,
+      },
+    ],
+  },
 ];
-
-/* ─── Breadcrumb ─── */
 
 function Breadcrumb({ pathname }: { pathname: string }) {
   const segments = pathname.split("/").filter(Boolean);
 
-  // Build breadcrumb items
   const items: { label: string; href?: string }[] = [
-    { label: "Dashboard", href: "/dashboard" },
+    {
+      label: "Dashboard",
+      href: segments.length > 1 ? "/dashboard" : undefined,
+    },
   ];
 
   if (segments.length > 1) {
-    const section = segments[1]; // profile, projects, articles
+    const section = segments[1];
     const sectionLabel = section.charAt(0).toUpperCase() + section.slice(1);
 
     if (segments.length === 2) {
@@ -199,28 +90,26 @@ function Breadcrumb({ pathname }: { pathname: string }) {
     } else {
       items.push({ label: sectionLabel, href: `/dashboard/${section}` });
       const sub = segments[2];
-      if (sub === "new") {
-        items.push({ label: "New" });
-      } else {
-        items.push({ label: "Edit" });
-      }
+      items.push({ label: sub === "new" ? "New" : "Edit" });
     }
   }
 
   return (
-    <nav className="flex items-center gap-1 text-sm">
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
       {items.map((item, i) => (
-        <span key={i} className="flex items-center gap-1">
-          {i > 0 && <ChevronRight />}
+        <span key={`${item.label}-${i}`} className="flex items-center gap-1.5">
+          {i > 0 && (
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
+          )}
           {item.href ? (
             <Link
               href={item.href}
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.label}
             </Link>
           ) : (
-            <span className="text-foreground font-medium">{item.label}</span>
+            <span className="font-medium text-foreground">{item.label}</span>
           )}
         </span>
       ))}
@@ -228,79 +117,110 @@ function Breadcrumb({ pathname }: { pathname: string }) {
   );
 }
 
-/* ─── NavContent ─── */
-
 function NavContent({
   pathname,
   onLogout,
+  onNavigate,
 }: {
   pathname: string;
   onLogout: () => void;
+  onNavigate?: () => void;
 }) {
   return (
-    <div className="flex flex-col h-full">
-      {/* Logo area */}
-      <div className="px-4 py-5">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-md bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground text-xs font-bold">P</span>
+    <div className="flex h-full flex-col">
+      {/* Brand header */}
+      <div className="flex h-14 items-center px-5">
+        <Link
+          href="/dashboard"
+          onClick={onNavigate}
+          className="flex items-center gap-2.5"
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+            <span className="text-sm font-bold tracking-tight">W</span>
           </div>
-          <span className="font-semibold text-sm tracking-tight">
-            Porto CMS
-          </span>
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold leading-none tracking-tight">
+              Porto CMS
+            </span>
+            <span className="mt-1 text-[11px] leading-none text-muted-foreground">
+              widodo.my.id
+            </span>
+          </div>
         </Link>
       </div>
 
-      <Separator className="opacity-50" />
+      <Separator className="opacity-60" />
 
-      {/* Nav items */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                isActive
-                  ? "bg-accent text-accent-foreground font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
-              }`}
-            >
-              <Icon />
-              {item.label}
-            </Link>
-          );
-        })}
+      {/* Grouped Navigation */}
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        {navGroups.map((group) => (
+          <div key={group.title} className="space-y-1">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              {group.title}
+            </p>
+            {group.items.map((item) => {
+              const isActive = item.exact
+                ? pathname === item.href
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-colors",
+                      isActive
+                        ? "text-primary-foreground"
+                        : "text-muted-foreground group-hover:text-accent-foreground",
+                    )}
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      <Separator className="opacity-50" />
+      <Separator className="opacity-60" />
 
-      {/* Bottom actions */}
-      <div className="px-3 py-4 space-y-1">
+      {/* Bottom utility actions */}
+      <div className="space-y-1 p-3">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
+          rel="noopener noreferrer"
+          onClick={onNavigate}
+          className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
-          <ExternalIcon />
-          View Site
+          <span className="flex items-center gap-3">
+            <ExternalLink className="h-4 w-4" />
+            View Live Site
+          </span>
         </Link>
         <button
+          type="button"
           onClick={onLogout}
-          className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors w-full text-left"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer"
         >
-          <LogOutIcon />
-          Logout
+          <LogOut className="h-4 w-4" />
+          Sign Out
         </button>
       </div>
     </div>
   );
 }
-
-/* ─── Layout ─── */
 
 export default function DashboardLayout({
   children,
@@ -314,52 +234,80 @@ export default function DashboardLayout({
   async function handleLogout() {
     const supabase = createClient();
     await supabase.auth.signOut();
+    setMobileOpen(false);
     router.push("/login");
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Desktop sidebar */}
-      <aside className="hidden md:flex md:w-56 md:flex-col border-r border-border/40 bg-card/50">
+    <div className="flex min-h-screen bg-muted/20">
+      {/* Sticky Desktop Sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border/60 bg-card/80 backdrop-blur-sm md:flex">
         <NavContent pathname={pathname} onLogout={handleLogout} />
       </aside>
 
-      {/* Main area */}
-      <div className="flex flex-1 flex-col min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/40 bg-background/80 backdrop-blur-sm px-4 md:px-6">
-          {/* Mobile menu */}
+      {/* Main Content Wrapper */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Header */}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/60 bg-background/85 px-4 backdrop-blur-md md:px-8">
+          {/* Mobile Menu Trigger */}
           <div className="md:hidden">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MenuIcon />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9"
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-56 p-0">
-                <NavContent pathname={pathname} onLogout={handleLogout} />
+              <SheetContent side="left" className="w-64 p-0">
+                <SheetTitle className="sr-only">
+                  Dashboard Navigation
+                </SheetTitle>
+                <NavContent
+                  pathname={pathname}
+                  onLogout={handleLogout}
+                  onNavigate={() => setMobileOpen(false)}
+                />
               </SheetContent>
             </Sheet>
           </div>
 
           {/* Breadcrumb */}
-          <div className="flex-1">
+          <div className="flex-1 overflow-hidden">
             <Breadcrumb pathname={pathname} />
           </div>
 
-          {/* Theme toggle */}
-          <ThemeToggle />
+          {/* Header Quick Actions */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden h-8 gap-1.5 text-xs sm:inline-flex"
+              asChild
+            >
+              <Link href="/" target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="h-3.5 w-3.5" />
+                Live Site
+              </Link>
+            </Button>
+            <ThemeToggle />
+          </div>
         </header>
 
-        {/* Content */}
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        {/* Main Workspace */}
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-8 md:py-8">
+          {children}
+        </main>
 
-        {/* Footer */}
+        {/* Subtle Footer */}
         <footer
           suppressHydrationWarning
-          className="border-t border-border/40 py-6 px-4 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground md:px-8"
+          className="border-t border-border/50 px-4 py-4 text-center text-xs text-muted-foreground md:px-8"
         >
-          &copy; {new Date().getFullYear()} Porto CMS. All rights reserved.
+          &copy; {new Date().getFullYear()} Porto CMS &middot; widodo.my.id
         </footer>
       </div>
     </div>

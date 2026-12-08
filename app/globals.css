@@ -921,15 +921,25 @@
   [data-mode="nostalgia"] .prose table {
     border-collapse: collapse;
     width: 100%;
-    margin: 12px 0;
-    border: 1px solid var(--wiki-border);
+    margin: 0;
+    border: none;
     font-size: 0.9em;
   }
 
   [data-mode="nostalgia"] .prose th,
   [data-mode="nostalgia"] .prose td {
-    border: 1px solid var(--wiki-border-light);
-    padding: 6px 10px;
+    border-bottom: 1px solid var(--wiki-border-light);
+    border-right: 1px solid var(--wiki-border-light);
+    padding: 8px 12px;
+  }
+
+  [data-mode="nostalgia"] .prose th:last-child,
+  [data-mode="nostalgia"] .prose td:last-child {
+    border-right: none;
+  }
+
+  [data-mode="nostalgia"] .prose tbody tr:last-child td {
+    border-bottom: none;
   }
 
   [data-mode="nostalgia"] .prose th {
@@ -1059,4 +1069,38 @@
   .delay-340 {
     animation-delay: 340ms;
   }
+}
+
+/* Markdown image gallery: consecutive images in one paragraph render side by side */
+.md-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin: 1.5rem 0;
+}
+
+.md-gallery > figure,
+.md-gallery > .wiki-thumb-right {
+  float: none;
+  clear: none;
+  margin: 0;
+  max-width: none;
+}
+
+.md-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  margin: 0;
+  border-radius: 0.5rem;
+}
+
+.md-gallery figcaption {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.35;
 }

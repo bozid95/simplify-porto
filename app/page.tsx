@@ -327,16 +327,28 @@ export default async function Home({
     (item): item is SocialItem => Boolean(item.href),
   );
 
-  const personJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: name,
-    jobTitle: tagline || "Backend Developer",
-    description: bio,
-    url: "https://widodo.my.id",
-    image: avatarUrl || undefined,
-    sameAs: socialItems.map((s) => s.href).filter(Boolean),
-  };
+  const personJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: name,
+      jobTitle: tagline || "Backend Developer",
+      description: bio,
+      url: "https://widodo.my.id",
+      image: avatarUrl || undefined,
+      email: socialLinks.email || undefined,
+      sameAs: socialItems
+        .map((s) => s.href)
+        .filter((href) => Boolean(href) && !href.startsWith("mailto:")),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: `${name} — Portfolio & Notes`,
+      url: "https://widodo.my.id",
+      description: bio,
+    },
+  ];
 
   if (mode !== "modern") {
     return (

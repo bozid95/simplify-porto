@@ -241,9 +241,48 @@ const markdownComponents: Components = {
   },
   table({ children }) {
     return (
-      <div className="my-6 w-full overflow-x-auto rounded-lg border border-border/60">
-        <table className="w-full text-left text-sm">{children}</table>
+      <div className="my-6 w-full overflow-x-auto rounded-lg border border-border/60 shadow-2xs">
+        <table className="m-0! w-full border-collapse text-left text-sm">
+          {children}
+        </table>
       </div>
+    );
+  },
+  thead({ children }) {
+    return (
+      <thead className="border-b border-border/70 bg-muted/50 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {children}
+      </thead>
+    );
+  },
+  tbody({ children }) {
+    return <tbody className="divide-y divide-border/50">{children}</tbody>;
+  },
+  tr({ children }) {
+    return (
+      <tr className="transition-colors odd:bg-background even:bg-muted/20 hover:bg-muted/40">
+        {children}
+      </tr>
+    );
+  },
+  th({ children, ...props }) {
+    return (
+      <th
+        className="px-4 py-2.5 text-left font-semibold text-foreground whitespace-nowrap"
+        {...props}
+      >
+        {children}
+      </th>
+    );
+  },
+  td({ children, ...props }) {
+    return (
+      <td
+        className="px-4 py-2.5 align-top text-foreground/90 leading-relaxed"
+        {...props}
+      >
+        {children}
+      </td>
     );
   },
   blockquote({ children }) {
@@ -252,6 +291,24 @@ const markdownComponents: Components = {
         {children}
       </blockquote>
     );
+  },
+  p({ node, children, ...props }) {
+    // A paragraph holding only images (e.g. several images on consecutive lines)
+    // renders as a side-by-side gallery; also avoids <figure> nested inside <p>.
+    const kids = node?.children ?? [];
+    const isImg = (c: (typeof kids)[number]) =>
+      c.type === "element" && c.tagName === "img";
+    const isBlank = (c: (typeof kids)[number]) =>
+      c.type === "text" && !c.value.trim();
+    const imgCount = kids.filter(isImg).length;
+    if (imgCount > 0 && kids.every((c) => isImg(c) || isBlank(c))) {
+      return (
+        <div className={imgCount > 1 ? "md-gallery" : undefined}>
+          {children}
+        </div>
+      );
+    }
+    return <p {...props}>{children}</p>;
   },
   img({ src, alt, ...props }) {
     if (!src) return null;

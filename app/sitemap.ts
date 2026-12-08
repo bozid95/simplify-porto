@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articleEntries: MetadataRoute.Sitemap = (articles || []).map(
     (article) => ({
-      url: `${BASE_URL}/blog/${article.slug}`,
+      url: `${BASE_URL}/notes/${article.slug}`,
       lastModified: new Date(article.updated_at || article.created_at),
       changeFrequency: "weekly",
       priority: 0.8,
@@ -36,22 +36,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
+  const latestArticleDate = articleEntries.reduce<Date | undefined>(
+    (latest, entry) => {
+      const d = entry.lastModified ? new Date(entry.lastModified) : undefined;
+      if (!d) return latest;
+      return !latest || d > latest ? d : latest;
+    },
+    undefined,
+  );
+
+  const latestProjectDate = projectEntries.reduce<Date | undefined>(
+    (latest, entry) => {
+      const d = entry.lastModified ? new Date(entry.lastModified) : undefined;
+      if (!d) return latest;
+      return !latest || d > latest ? d : latest;
+    },
+    undefined,
+  );
+
+  const latestOverallDate =
+    latestArticleDate && latestProjectDate
+      ? latestArticleDate > latestProjectDate
+        ? latestArticleDate
+        : latestProjectDate
+      : latestArticleDate || latestProjectDate || new Date();
+
   return [
     {
       url: BASE_URL,
-      lastModified: new Date(),
+      lastModified: latestOverallDate,
       changeFrequency: "weekly",
       priority: 1.0,
     },
     {
       url: `${BASE_URL}/portfolio`,
-      lastModified: new Date(),
+      lastModified: latestProjectDate || latestOverallDate,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/blog`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/notes`,
+      lastModified: latestArticleDate || latestOverallDate,
       changeFrequency: "daily",
       priority: 0.9,
     },

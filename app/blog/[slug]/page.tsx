@@ -33,13 +33,13 @@ export async function generateMetadata({
     description:
       article.excerpt || `Technical note on ${article.title} by Widodo`,
     alternates: {
-      canonical: `/blog/${article.slug}`,
+      canonical: `/notes/${article.slug}`,
     },
     openGraph: {
       title: article.title,
       description:
         article.excerpt || `Technical note on ${article.title} by Widodo`,
-      url: `/blog/${article.slug}`,
+      url: `/notes/${article.slug}`,
       type: "article",
       publishedTime: article.created_at,
       authors: ["Widodo"],
@@ -72,28 +72,54 @@ export default async function ArticlePage({
 
   if (!article) notFound();
 
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: article.title,
-    description: article.excerpt || article.title,
-    datePublished: article.created_at,
-    dateModified: article.updated_at || article.created_at,
-    author: {
-      "@type": "Person",
-      name: "Widodo",
-      url: "https://widodo.my.id",
+  const articleJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      headline: article.title,
+      description: article.excerpt || article.title,
+      datePublished: article.created_at,
+      dateModified: article.updated_at || article.created_at,
+      author: {
+        "@type": "Person",
+        name: "Widodo",
+        url: "https://widodo.my.id",
+      },
+      publisher: {
+        "@type": "Person",
+        name: "Widodo",
+      },
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": `https://widodo.my.id/notes/${article.slug}`,
+      },
+      keywords: article.tags?.join(", "),
     },
-    publisher: {
-      "@type": "Person",
-      name: "Widodo",
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://widodo.my.id",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Notes",
+          item: "https://widodo.my.id/notes",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: article.title,
+          item: `https://widodo.my.id/notes/${article.slug}`,
+        },
+      ],
     },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `https://widodo.my.id/blog/${article.slug}`,
-    },
-    keywords: article.tags?.join(", "),
-  };
+  ];
 
   if (mode !== "modern") {
     return (
@@ -209,6 +235,7 @@ export default async function ArticlePage({
                 Note
               </p>
               <time
+                dateTime={article.created_at}
                 suppressHydrationWarning
                 className="inline-flex rounded-full border border-border/50 bg-background/70 px-3 py-1 text-[11px] font-medium text-muted-foreground"
               >

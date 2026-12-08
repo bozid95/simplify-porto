@@ -151,10 +151,58 @@ export default async function ProjectDetailPage({
 
   const liveUrl = normalizeExternalUrl(project.live_url);
   const repoUrl = normalizeExternalUrl(project.repo_url);
+  const projectCanonicalUrl = `https://widodo.my.id/portfolio/${project.slug || project.id}`;
+
+  const projectJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: project.title,
+      description: project.description || project.title,
+      url: projectCanonicalUrl,
+      image: project.image_url || undefined,
+      dateCreated: project.created_at,
+      dateModified: project.updated_at || project.created_at,
+      author: {
+        "@type": "Person",
+        name: "Widodo",
+        url: "https://widodo.my.id",
+      },
+      keywords: project.tech_stack?.join(", "),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://widodo.my.id",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Portfolio",
+          item: "https://widodo.my.id/portfolio",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: project.title,
+          item: projectCanonicalUrl,
+        },
+      ],
+    },
+  ];
 
   if (mode !== "modern") {
     return (
       <main data-mode="nostalgia">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+        />
         {/* Navigation Bar */}
         <header className="wiki-header">
           <Link href="/" className="wiki-logo">
@@ -276,6 +324,10 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+      />
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-0 top-0 h-80 w-80 -translate-x-1/4 rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute right-0 top-1/4 h-96 w-96 translate-x-1/4 rounded-full bg-muted-foreground/10 blur-3xl" />
