@@ -207,13 +207,7 @@ export function ProjectForm({
             ...payload,
             created_at: new Date().toISOString(),
           })
-        : await supabase
-            .from("projects")
-            .update({
-              ...payload,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", projectId!);
+        : await supabase.from("projects").update(payload).eq("id", projectId!);
 
     setSaving(false);
     if (error) {

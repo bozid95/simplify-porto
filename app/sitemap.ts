@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch projects
   const { data: projects } = await supabase
     .from("projects")
-    .select("slug, id, updated_at, created_at")
+    .select("slug, id, created_at")
     .eq("visibility", "public");
 
   const articleEntries: MetadataRoute.Sitemap = (articles || []).map(
@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projectEntries: MetadataRoute.Sitemap = (projects || []).map(
     (project) => ({
       url: `${BASE_URL}/portfolio/${project.slug || project.id}`,
-      lastModified: new Date(project.updated_at || project.created_at),
+      lastModified: new Date(project.created_at),
       changeFrequency: "monthly",
       priority: 0.8,
     }),
