@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Spotlight } from "@/components/ui/spotlight";
-import { GradientFrame } from "@/components/ui/gradient-frame";
-import { PageNav } from "@/components/page-nav";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { WikiHeader } from "@/components/layout/wiki-header";
+import { formatShortDate, truncateText } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Notes & Tech Articles",
@@ -21,13 +21,6 @@ export const metadata: Metadata = {
     url: "/notes",
   },
 };
-
-function truncateText(text?: string | null, maxLength = 140) {
-  const value = text?.trim();
-  if (!value) return "";
-  if (value.length <= maxLength) return value;
-  return `${value.slice(0, maxLength).trimEnd()}...`;
-}
 
 export default async function BlogPage({
   searchParams,
@@ -45,38 +38,20 @@ export default async function BlogPage({
   if (mode !== "modern") {
     return (
       <main data-mode="nostalgia">
-        {/* Wikipedia Header */}
-        <header className="wiki-header">
-          <Link href="/" className="wiki-logo">
-            <span className="wiki-logo-mark">W</span>
-            <span>Notes & Articles</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <nav className="wiki-nav">
-              <Link href="/" className="wiki-nav-item">
-                Home
-              </Link>
-              <Link href="/portfolio" className="wiki-nav-item">
-                Projects
-              </Link>
-              <Link href="/notes" className="wiki-nav-item active">
-                Notes
-              </Link>
-            </nav>
-            <Link href="/notes?mode=modern" className="wiki-switch-mode">
-              Switch to Modern &rarr;
-            </Link>
-          </div>
-        </header>
+        <WikiHeader
+          title="Notes & Articles"
+          active="notes"
+          modernHref="/notes?mode=modern"
+        />
 
-        <h1>Notes & Articles</h1>
+        <h1>Notes &amp; Articles</h1>
         <p className="wiki-site-sub">
           Archive of engineering notes, design patterns, and programming
           tutorials.
         </p>
 
         {articles && articles.length > 0 ? (
-          <div className="space-y-3 my-4">
+          <div className="my-4 space-y-3">
             {articles.map((article) => (
               <article key={article.id} className="wiki-entry">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -87,11 +62,7 @@ export default async function BlogPage({
                     suppressHydrationWarning
                     className="text-xs text-[var(--wiki-muted)]"
                   >
-                    {new Date(article.created_at).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
+                    {formatShortDate(article.created_at)}
                   </span>
                 </div>
 
@@ -101,7 +72,7 @@ export default async function BlogPage({
                   </p>
                 )}
 
-                <div className="wiki-entry-meta flex flex-wrap items-center justify-between gap-2 mt-2">
+                <div className="wiki-entry-meta mt-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1">
                     {article.tags?.map((tag: string) => (
                       <span key={tag} className="wiki-tag">
@@ -131,110 +102,64 @@ export default async function BlogPage({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background px-4 py-6">
-      <div className="pointer-events-none absolute inset-0">
-        <Spotlight
-          className="right-0 top-0 h-72 w-72 translate-x-1/3"
-          fill="rgba(120,120,120,0.18)"
-        />
-        <Spotlight
-          className="left-0 top-1/3 h-80 w-80 -translate-x-1/4"
-          fill="rgba(160,160,160,0.14)"
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.12),_transparent_35%)]" />
-      </div>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <SiteHeader active="notes" wikiHref="/notes" />
 
-      <div className="relative mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-8">
-        <PageNav
-          backHref="/?mode=modern"
-          backLabel="Back"
-          modeHref="/notes"
-          modeLabel="Nostalgia Mode"
-        />
-
-        <div className="mb-8 max-w-2xl">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            Notes
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
+        <header className="mb-10">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            Writing
           </p>
-          <h1 className="mb-2 text-[1.9rem] font-semibold tracking-tight sm:text-[2.15rem]">
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] sm:text-[1.875rem] sm:leading-tight">
             Notes
           </h1>
-        </div>
+          <p className="mt-2 max-w-xl text-[15px] leading-7 text-muted-foreground">
+            Engineering notes, architecture patterns, and lessons from building
+            backend systems.
+          </p>
+        </header>
 
         {articles && articles.length > 0 ? (
-          <div className="grid gap-3.5">
-            {articles.map((article, index) => {
-              const delayClass =
-                index % 4 === 0
-                  ? ""
-                  : index % 4 === 1
-                    ? " delay-100"
-                    : index % 4 === 2
-                      ? " delay-180"
-                      : " delay-260";
+          <div className="grid gap-3">
+            {articles.map((article) => (
+              <Link
+                key={article.id}
+                href={`/notes/${article.slug}?mode=modern`}
+                className="group flex items-baseline justify-between gap-4 rounded-lg border border-border/80 bg-card p-4 transition-colors hover:border-foreground/25 sm:p-5"
+              >
+                <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-8">
+                  <time
+                    dateTime={article.created_at}
+                    suppressHydrationWarning
+                    className="w-28 shrink-0 font-mono text-xs tabular-nums text-muted-foreground"
+                  >
+                    {formatShortDate(article.created_at)}
+                  </time>
 
-              return (
-                <Link
-                  key={article.id}
-                  href={`/notes/${article.slug}?mode=modern`}
-                  className={`group animate-fade-up-soft${delayClass}`}
-                >
-                  <GradientFrame className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_24px_70px_rgba(0,0,0,0.12)]">
-                    <Card className="cursor-pointer rounded-[calc(1.75rem-1px)] border-0 bg-card/70 py-0 shadow-none backdrop-blur-xl">
-                      <CardHeader className="pb-2 pt-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <CardTitle className="text-lg font-semibold transition-colors group-hover:text-primary sm:text-[1.15rem]">
-                            {article.title}
-                          </CardTitle>
-                          <span
-                            suppressHydrationWarning
-                            className="shrink-0 rounded-full border border-border/50 bg-background/70 px-3 py-1 text-[11px] font-medium text-muted-foreground"
-                          >
-                            {new Date(article.created_at).toLocaleDateString(
-                              "id-ID",
-                              {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              },
-                            )}
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="pb-5">
-                        <p className="mb-3 text-sm leading-6 text-muted-foreground">
-                          {article.excerpt}
-                        </p>
-                        {article.tags && article.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {article.tags.map((tag: string) => (
-                              <Badge
-                                key={tag}
-                                variant="secondary"
-                                className="rounded-full border border-border/40 bg-background/70 px-3 py-1 text-[11px] font-medium"
-                              >
-                                {tag}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </GradientFrame>
-                </Link>
-              );
-            })}
+                  <div className="min-w-0">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground group-hover:underline group-hover:underline-offset-4">
+                      {article.title}
+                    </h2>
+                    {article.excerpt && (
+                      <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
+                        {article.excerpt}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+              </Link>
+            ))}
           </div>
         ) : (
-          <GradientFrame>
-            <Card className="rounded-[calc(1.75rem-1px)] border-0 bg-card/70 py-0 backdrop-blur-xl shadow-none">
-              <CardContent className="px-6 py-8 text-sm text-muted-foreground">
-                No notes yet.
-              </CardContent>
-            </Card>
-          </GradientFrame>
+          <p className="rounded-lg border border-border/80 bg-card px-5 py-8 text-sm text-muted-foreground">
+            No notes published yet.
+          </p>
         )}
-      </div>
+      </main>
+
+      <SiteFooter wikiHref="/notes" />
     </div>
   );
 }

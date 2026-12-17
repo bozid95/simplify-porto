@@ -103,8 +103,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -144,72 +145,72 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --radius: 0.5rem;
+  --background: oklch(0.985 0.003 95);
+  --foreground: oklch(0.165 0.006 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.165 0.006 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.165 0.006 260);
+  --primary: oklch(0.18 0.008 260);
+  --primary-foreground: oklch(0.985 0.003 95);
+  --secondary: oklch(0.955 0.004 95);
+  --secondary-foreground: oklch(0.205 0.006 260);
+  --muted: oklch(0.955 0.004 95);
+  --muted-foreground: oklch(0.47 0.01 260);
+  --accent: oklch(0.945 0.005 95);
+  --accent-foreground: oklch(0.165 0.006 260);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.9 0.005 95);
+  --input: oklch(0.9 0.005 95);
+  --ring: oklch(0.55 0.01 260);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.165 0.006 260);
+  --sidebar-primary: oklch(0.18 0.008 260);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: oklch(0.955 0.004 95);
+  --sidebar-accent-foreground: oklch(0.18 0.008 260);
+  --sidebar-border: oklch(0.9 0.005 95);
+  --sidebar-ring: oklch(0.55 0.01 260);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.13 0.005 260);
+  --foreground: oklch(0.94 0.004 95);
+  --card: oklch(0.16 0.006 260);
+  --card-foreground: oklch(0.94 0.004 95);
+  --popover: oklch(0.16 0.006 260);
+  --popover-foreground: oklch(0.94 0.004 95);
+  --primary: oklch(0.94 0.004 95);
+  --primary-foreground: oklch(0.14 0.005 260);
+  --secondary: oklch(0.21 0.006 260);
+  --secondary-foreground: oklch(0.94 0.004 95);
+  --muted: oklch(0.21 0.006 260);
+  --muted-foreground: oklch(0.65 0.008 260);
+  --accent: oklch(0.22 0.007 260);
+  --accent-foreground: oklch(0.94 0.004 95);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.6 0.01 260);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.16 0.006 260);
+  --sidebar-foreground: oklch(0.94 0.004 95);
   --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.94 0.004 95);
+  --sidebar-accent: oklch(0.21 0.006 260);
+  --sidebar-accent-foreground: oklch(0.94 0.004 95);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.6 0.01 260);
 }
 
 @layer base {
@@ -238,9 +239,9 @@
     position: relative;
     box-sizing: border-box;
     width: 100%;
-    max-width: 980px;
+    max-width: 56rem;
     margin: 0 auto;
-    padding: 16px 20px;
+    padding: 20px;
     background-color: var(--wiki-bg);
     color: var(--wiki-text);
     font-family:
@@ -250,6 +251,12 @@
     line-height: 1.65;
     overflow-wrap: anywhere;
     word-break: normal;
+  }
+
+  @media (min-width: 640px) {
+    [data-mode="nostalgia"] {
+      padding: 24px;
+    }
   }
 
   /* Ensure entire nostalgia mode inherits Wikipedia typography & colors */
@@ -268,7 +275,7 @@
   [data-mode="nostalgia"] .prose h3,
   [data-mode="nostalgia"] .prose h4 {
     font-family:
-      "Source Serif 4", "Linux Libertine", Georgia, Times, serif !important;
+      var(--font-serif), "Linux Libertine", Georgia, Times, serif !important;
     color: var(--wiki-heading);
   }
 
@@ -318,7 +325,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: "Source Serif 4", "Linux Libertine", Georgia, Times, serif;
+    font-family: var(--font-serif), "Linux Libertine", Georgia, Times, serif;
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--wiki-heading);
@@ -645,7 +652,7 @@
   [data-mode="nostalgia"] .wiki-infobox-header {
     background-color: var(--wiki-box-header);
     color: var(--wiki-heading);
-    font-family: "Source Serif 4", "Linux Libertine", Georgia, Times, serif;
+    font-family: var(--font-serif), "Linux Libertine", Georgia, Times, serif;
     font-weight: 600;
     font-size: 0.9375rem;
     text-align: center;
@@ -696,7 +703,7 @@
 
   /* Wikipedia Content Section */
   [data-mode="nostalgia"] h1 {
-    font-family: "Source Serif 4", "Linux Libertine", Georgia, Times, serif;
+    font-family: var(--font-serif), "Linux Libertine", Georgia, Times, serif;
     font-size: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
     font-weight: 400;
     line-height: 1.25;
@@ -708,7 +715,7 @@
   }
 
   [data-mode="nostalgia"] h2 {
-    font-family: "Source Serif 4", "Linux Libertine", Georgia, Times, serif;
+    font-family: var(--font-serif), "Linux Libertine", Georgia, Times, serif;
     font-size: 1.375rem;
     font-weight: 400;
     line-height: 1.35;
@@ -787,11 +794,17 @@
 
   /* Wikipedia Article/Project Entry Cards */
   [data-mode="nostalgia"] .wiki-entry {
-    padding: 10px 14px;
-    margin: 10px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
     background: var(--wiki-box-bg);
+    border: 1px solid var(--wiki-border-light);
     border-left: 3px solid var(--wiki-border);
     border-radius: 0 4px 4px 0;
+    transition: border-color 0.15s ease;
+  }
+
+  [data-mode="nostalgia"] .wiki-entry:hover {
+    border-left-color: var(--wiki-link);
   }
 
   [data-mode="nostalgia"] .wiki-entry-title {
@@ -854,7 +867,7 @@
   [data-mode="nostalgia"] .prose h4 {
     color: var(--wiki-heading) !important;
     font-family:
-      "Source Serif 4", "Linux Libertine", Georgia, Times, serif !important;
+      var(--font-serif), "Linux Libertine", Georgia, Times, serif !important;
     font-weight: normal;
   }
 
@@ -983,91 +996,17 @@
 @keyframes fade-up-soft {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes glow-in-soft {
-  from {
-    opacity: 0;
-    filter: blur(10px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-@keyframes blur-reveal-soft {
-  from {
-    opacity: 0;
-    filter: blur(14px);
-    transform: translateY(10px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes text-flip-in {
-  from {
-    opacity: 0;
-    transform: rotateX(-88deg) translateY(16px);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: rotateX(0deg) translateY(0);
-    filter: blur(0);
-  }
-}
-
-@keyframes logo-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translateY(0);
   }
 }
 
 @layer utilities {
   .animate-fade-up-soft {
-    animation: fade-up-soft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .animate-glow-in-soft {
-    animation: glow-in-soft 0.9s ease-out both;
-  }
-
-  .animate-blur-reveal-soft {
-    animation: blur-reveal-soft 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .animate-text-flip-in {
-    animation: text-flip-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .delay-100 {
-    animation-delay: 100ms;
-  }
-
-  .delay-180 {
-    animation-delay: 180ms;
-  }
-
-  .delay-260 {
-    animation-delay: 260ms;
-  }
-
-  .delay-340 {
-    animation-delay: 340ms;
+    animation: fade-up-soft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 

@@ -1,58 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { notFound } from "next/navigation";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
-import { PageNav } from "@/components/page-nav";
 import { WikiTableOfContents } from "@/components/wiki-toc";
-
-function ExternalLinkIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 3h6v6" />
-      <path d="M10 14 21 3" />
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-    </svg>
-  );
-}
-
-function GithubIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
-
-function normalizeExternalUrl(url?: string | null) {
-  if (!url) return "";
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) return url;
-  return `https://${url}`;
-}
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { WikiHeader } from "@/components/layout/wiki-header";
+import { GithubIcon } from "@/components/icons";
+import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
+import { normalizeExternalUrl } from "@/lib/format";
 
 export async function generateMetadata({
   params,
@@ -83,7 +42,7 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: "Portfolio — Widodo",
+      title: `Portfolio — ${DEFAULT_AUTHOR}`,
     };
   }
 
@@ -92,14 +51,16 @@ export async function generateMetadata({
   return {
     title: project.title,
     description:
-      project.description || `Project case study: ${project.title} by Widodo`,
+      project.description ||
+      `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`,
     alternates: {
       canonical: canonicalPath,
     },
     openGraph: {
       title: project.title,
       description:
-        project.description || `Project case study: ${project.title} by Widodo`,
+        project.description ||
+        `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`,
       url: canonicalPath,
       type: "website",
       images: project.image_url ? [project.image_url] : undefined,
@@ -108,7 +69,8 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: project.title,
       description:
-        project.description || `Project case study: ${project.title} by Widodo`,
+        project.description ||
+        `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`,
       images: project.image_url ? [project.image_url] : undefined,
     },
   };
@@ -125,7 +87,6 @@ export default async function ProjectDetailPage({
   const { mode } = await searchParams;
   const supabase = await createClient();
 
-  // Try to find by slug first
   let { data: project } = await supabase
     .from("projects")
     .select("*")
@@ -133,7 +94,6 @@ export default async function ProjectDetailPage({
     .eq("visibility", "public")
     .single();
 
-  // If not found, and slug looks like a UUID, try to find by ID
   if (
     !project &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)
@@ -151,7 +111,8 @@ export default async function ProjectDetailPage({
 
   const liveUrl = normalizeExternalUrl(project.live_url);
   const repoUrl = normalizeExternalUrl(project.repo_url);
-  const projectCanonicalUrl = `https://widodo.my.id/portfolio/${project.slug || project.id}`;
+  const projectPath = `/portfolio/${project.slug || project.id}`;
+  const projectCanonicalUrl = `${SITE_URL}${projectPath}`;
 
   const projectJsonLd = [
     {
@@ -165,8 +126,8 @@ export default async function ProjectDetailPage({
       dateModified: project.updated_at || project.created_at,
       author: {
         "@type": "Person",
-        name: "Widodo",
-        url: "https://widodo.my.id",
+        name: DEFAULT_AUTHOR,
+        url: SITE_URL,
       },
       keywords: project.tech_stack?.join(", "),
     },
@@ -178,13 +139,13 @@ export default async function ProjectDetailPage({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://widodo.my.id",
+          item: SITE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Portfolio",
-          item: "https://widodo.my.id/portfolio",
+          item: `${SITE_URL}/portfolio`,
         },
         {
           "@type": "ListItem",
@@ -203,37 +164,15 @@ export default async function ProjectDetailPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
         />
-        {/* Navigation Bar */}
-        <header className="wiki-header">
-          <Link href="/" className="wiki-logo">
-            <span className="wiki-logo-mark">W</span>
-            <span>Projects</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <nav className="wiki-nav">
-              <Link href="/" className="wiki-nav-item">
-                Home
-              </Link>
-              <Link href="/portfolio" className="wiki-nav-item active">
-                Projects
-              </Link>
-              <Link href="/notes" className="wiki-nav-item">
-                Notes
-              </Link>
-            </nav>
-            <Link
-              href={`/portfolio/${project.slug || project.id}?mode=modern`}
-              className="wiki-switch-mode"
-            >
-              Modern Mode &rarr;
-            </Link>
-          </div>
-        </header>
+        <WikiHeader
+          title="Projects"
+          active="projects"
+          modernHref={`${projectPath}?mode=modern`}
+        />
 
         <h1>{project.title}</h1>
 
         <div className="wiki-article-layout my-6">
-          {/* Left TOC (renders if project has headings) */}
           {project.content && (
             <aside className="wiki-toc-aside">
               <WikiTableOfContents
@@ -243,9 +182,7 @@ export default async function ProjectDetailPage({
             </aside>
           )}
 
-          {/* Main Content Area */}
-          <article className="min-w-0 w-full">
-            {/* Wikipedia-style Floating Thumbnail wrapped with text */}
+          <article className="w-full min-w-0">
             {project.image_url && (
               <figure className="wiki-thumb-right">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -257,18 +194,17 @@ export default async function ProjectDetailPage({
             )}
 
             {project.description && (
-              <p className="text-[1.05em] leading-relaxed mb-4 font-medium">
+              <p className="mb-4 text-[1.05em] font-medium leading-relaxed">
                 {project.description}
               </p>
             )}
 
-            {/* Compact Wikipedia attributes if live / repo / tech exists */}
             {(liveUrl || repoUrl || project.tech_stack?.length > 0) && (
               <div className="wiki-entry my-3">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                   {project.tech_stack?.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-(--wiki-muted) font-medium">
+                      <span className="font-medium text-(--wiki-muted)">
                         Technologies:
                       </span>
                       {project.tech_stack.map((tech: string) => (
@@ -323,118 +259,104 @@ export default async function ProjectDetailPage({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
       />
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-0 top-0 h-80 w-80 -translate-x-1/4 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute right-0 top-1/4 h-96 w-96 translate-x-1/4 rounded-full bg-muted-foreground/10 blur-3xl" />
-      </div>
 
-      <article className="relative mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-9">
-        <PageNav
-          backHref="/portfolio?mode=modern"
-          backLabel="Back to Portfolio"
-          modeHref={`/portfolio/${project.slug || project.id}`}
-          modeLabel="Nostalgia Mode"
-        />
+      <SiteHeader active="projects" wikiHref={projectPath} />
 
-        <Card className="overflow-hidden rounded-[2rem] border-border/50 bg-card/75 py-0 shadow-[0_24px_80px_rgba(0,0,0,0.14)] backdrop-blur-xl">
-          {project.image_url && (
-            <div className="overflow-hidden border-b border-border/40 bg-muted/20">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={project.image_url}
-                alt={project.title}
-                className="h-auto max-h-130 w-full object-cover"
-              />
+      <article className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
+        <Link
+          href="/portfolio?mode=modern"
+          className="mb-8 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Projects</span>
+        </Link>
+
+        <header className="border-b border-border/80 pb-8">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            Case Study
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] sm:text-[1.875rem] sm:leading-tight">
+            {project.title}
+          </h1>
+
+          {project.description && (
+            <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+              {project.description}
+            </p>
+          )}
+
+          {(liveUrl || repoUrl) && (
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {liveUrl && (
+                <Button
+                  size="sm"
+                  className="gap-1.5 rounded-md text-xs font-medium"
+                  asChild
+                >
+                  <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Visit Site
+                  </a>
+                </Button>
+              )}
+              {repoUrl && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 rounded-md text-xs font-medium"
+                  asChild
+                >
+                  <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+                    <GithubIcon className="h-3.5 w-3.5" />
+                    View Code
+                  </a>
+                </Button>
+              )}
             </div>
           )}
 
-          <CardContent className="px-5 py-6 sm:px-7 sm:py-8">
-            <header className="mb-7 md:mb-8">
-              <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                Project Overview
-              </p>
-              <h1 className="mb-3 text-[1.9rem] font-semibold tracking-tight sm:text-[2.2rem]">
-                {project.title}
-              </h1>
-              <p className="mb-6 max-w-3xl text-[15px] leading-7 text-muted-foreground sm:text-base">
-                {project.description}
-              </p>
+          {project.tech_stack?.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {project.tech_stack.map((tech: string) => (
+                <span
+                  key={tech}
+                  className="rounded-md border border-border/80 bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          )}
+        </header>
 
-              <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap gap-2">
-                  {liveUrl && (
-                    <Button
-                      size="sm"
-                      className="gap-2 rounded-full px-4"
-                      asChild
-                    >
-                      <a
-                        href={liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ExternalLinkIcon />
-                        Visit Site
-                      </a>
-                    </Button>
-                  )}
-                  {repoUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2 rounded-full px-4 bg-background/70"
-                      asChild
-                    >
-                      <a
-                        href={repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <GithubIcon />
-                        View Code
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              </div>
+        {project.image_url && (
+          <div className="my-8 overflow-hidden rounded-lg border border-border/80 bg-muted/30">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={project.image_url}
+              alt={project.title}
+              className="h-auto max-h-[460px] w-full object-cover"
+            />
+          </div>
+        )}
 
-              <div className="space-y-3">
-                <h3 className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  Tech Stack
-                </h3>
-                {project.tech_stack?.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {project.tech_stack.map((tech: string) => (
-                      <Badge
-                        key={tech}
-                        variant="secondary"
-                        className="rounded-full border border-border/40 bg-background/70 px-3 py-1 text-[11px] font-medium"
-                      >
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </header>
-
-            {project.content ? (
-              <MarkdownRenderer content={project.content} />
-            ) : (
-              <div className="prose prose-neutral dark:prose-invert">
-                <p className="italic text-muted-foreground">
-                  No detailed description available for this project.
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <div className="mt-8">
+          {project.content ? (
+            <MarkdownRenderer content={project.content} />
+          ) : (
+            <p className="text-sm italic text-muted-foreground">
+              No detailed description available for this project.
+            </p>
+          )}
+        </div>
       </article>
+
+      <SiteFooter wikiHref={projectPath} />
     </div>
   );
 }

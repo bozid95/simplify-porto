@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
-import { PageNav } from "@/components/page-nav";
 import { WikiTableOfContents } from "@/components/wiki-toc";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { WikiHeader } from "@/components/layout/wiki-header";
+import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
+import { formatLongDate } from "@/lib/format";
 
 export async function generateMetadata({
   params,
@@ -24,31 +27,34 @@ export async function generateMetadata({
 
   if (!article) {
     return {
-      title: "Notes — Widodo",
+      title: `Notes — ${DEFAULT_AUTHOR}`,
     };
   }
 
   return {
     title: article.title,
     description:
-      article.excerpt || `Technical note on ${article.title} by Widodo`,
+      article.excerpt ||
+      `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`,
     alternates: {
       canonical: `/notes/${article.slug}`,
     },
     openGraph: {
       title: article.title,
       description:
-        article.excerpt || `Technical note on ${article.title} by Widodo`,
+        article.excerpt ||
+        `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`,
       url: `/notes/${article.slug}`,
       type: "article",
       publishedTime: article.created_at,
-      authors: ["Widodo"],
+      authors: [DEFAULT_AUTHOR],
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
       description:
-        article.excerpt || `Technical note on ${article.title} by Widodo`,
+        article.excerpt ||
+        `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`,
     },
   };
 }
@@ -72,6 +78,9 @@ export default async function ArticlePage({
 
   if (!article) notFound();
 
+  const notePath = `/notes/${article.slug}`;
+  const noteCanonicalUrl = `${SITE_URL}${notePath}`;
+
   const articleJsonLd = [
     {
       "@context": "https://schema.org",
@@ -82,16 +91,16 @@ export default async function ArticlePage({
       dateModified: article.updated_at || article.created_at,
       author: {
         "@type": "Person",
-        name: "Widodo",
-        url: "https://widodo.my.id",
+        name: DEFAULT_AUTHOR,
+        url: SITE_URL,
       },
       publisher: {
         "@type": "Person",
-        name: "Widodo",
+        name: DEFAULT_AUTHOR,
       },
       mainEntityOfPage: {
         "@type": "WebPage",
-        "@id": `https://widodo.my.id/notes/${article.slug}`,
+        "@id": noteCanonicalUrl,
       },
       keywords: article.tags?.join(", "),
     },
@@ -103,19 +112,19 @@ export default async function ArticlePage({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://widodo.my.id",
+          item: SITE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Notes",
-          item: "https://widodo.my.id/notes",
+          item: `${SITE_URL}/notes`,
         },
         {
           "@type": "ListItem",
           position: 3,
           name: article.title,
-          item: `https://widodo.my.id/notes/${article.slug}`,
+          item: noteCanonicalUrl,
         },
       ],
     },
@@ -128,46 +137,20 @@ export default async function ArticlePage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
         />
-        {/* Wikipedia Header */}
-        <header className="wiki-header">
-          <Link href="/" className="wiki-logo">
-            <span className="wiki-logo-mark">W</span>
-            <span>Notes</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <nav className="wiki-nav">
-              <Link href="/" className="wiki-nav-item">
-                Home
-              </Link>
-              <Link href="/portfolio" className="wiki-nav-item">
-                Projects
-              </Link>
-              <Link href="/notes" className="wiki-nav-item active">
-                Notes
-              </Link>
-            </nav>
-            <Link
-              href={`/notes/${article.slug}?mode=modern`}
-              className="wiki-switch-mode"
-            >
-              Modern Mode &rarr;
-            </Link>
-          </div>
-        </header>
+        <WikiHeader
+          title="Notes"
+          active="notes"
+          modernHref={`${notePath}?mode=modern`}
+        />
 
         <h1>{article.title}</h1>
         <div className="wiki-site-sub flex flex-wrap items-center justify-between gap-2">
           <span suppressHydrationWarning className="text-xs">
-            Published:{" "}
-            {new Date(article.created_at).toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
+            Published: {formatLongDate(article.created_at)}
           </span>
           {article.tags?.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-xs text-[var(--wiki-muted)] mr-1">
+              <span className="mr-1 text-xs text-[var(--wiki-muted)]">
                 Categories:
               </span>
               {article.tags.map((tag: string) => (
@@ -179,7 +162,6 @@ export default async function ArticlePage({
           )}
         </div>
 
-        {/* Vector 2022 Article Layout with Left Table of Contents */}
         <div className="wiki-article-layout my-6">
           {article.content && (
             <aside className="wiki-toc-aside">
@@ -190,7 +172,7 @@ export default async function ArticlePage({
             </aside>
           )}
 
-          <article className="min-w-0 w-full">
+          <article className="w-full min-w-0">
             {article.content ? (
               <MarkdownRenderer content={article.content} />
             ) : (
@@ -210,63 +192,58 @@ export default async function ArticlePage({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute right-0 top-0 h-80 w-80 translate-x-1/4 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute left-0 top-1/3 h-96 w-96 -translate-x-1/4 rounded-full bg-muted-foreground/10 blur-3xl" />
-      </div>
 
-      <article className="relative mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-9">
-        <PageNav
-          backHref="/notes?mode=modern"
-          backLabel="Back to Notes"
-          modeHref={`/notes/${article.slug}`}
-          modeLabel="Nostalgia Mode"
-        />
+      <SiteHeader active="notes" wikiHref={notePath} />
 
-        <Card className="rounded-[2rem] border-border/50 bg-card/75 py-0 shadow-[0_24px_80px_rgba(0,0,0,0.14)] backdrop-blur-xl">
-          <CardContent className="px-5 py-6 sm:px-7 sm:py-8">
-            <header className="mb-8">
-              <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                Note
-              </p>
-              <time
-                dateTime={article.created_at}
-                suppressHydrationWarning
-                className="inline-flex rounded-full border border-border/50 bg-background/70 px-3 py-1 text-[11px] font-medium text-muted-foreground"
-              >
-                {new Date(article.created_at).toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </time>
-              <h1 className="mt-3 mb-4 text-[1.9rem] font-semibold tracking-tight sm:text-[2.2rem]">
-                {article.title}
-              </h1>
-              {article.tags?.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {article.tags.map((tag: string) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="rounded-full border border-border/40 bg-background/70 px-3 py-1 text-[11px] font-medium"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              )}
-            </header>
+      <article className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
+        <Link
+          href="/notes?mode=modern"
+          className="mb-8 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Notes</span>
+        </Link>
 
-            <MarkdownRenderer content={article.content} />
-          </CardContent>
-        </Card>
+        <header className="border-b border-border/80 pb-8">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <span>Note</span>
+            <span aria-hidden="true">&middot;</span>
+            <time
+              dateTime={article.created_at}
+              suppressHydrationWarning
+              className="tabular-nums normal-case tracking-normal"
+            >
+              {formatLongDate(article.created_at)}
+            </time>
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] sm:text-[1.875rem] sm:leading-tight">
+            {article.title}
+          </h1>
+          {article.tags?.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {article.tags.map((tag: string) => (
+                <span
+                  key={tag}
+                  className="rounded-md border border-border/80 bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </header>
+
+        <div className="mt-8">
+          <MarkdownRenderer content={article.content} />
+        </div>
       </article>
+
+      <SiteFooter wikiHref={notePath} />
     </div>
   );
 }

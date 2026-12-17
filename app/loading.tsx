@@ -1,68 +1,62 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function HomeLoading() {
   return (
-    <main data-mode="nostalgia">
-      {/* Header skeleton */}
-      <header className="wiki-header flex items-center justify-between pb-3 mb-4">
-        <div className="flex items-center gap-2">
-          <div className="wiki-skeleton h-7 w-7 rounded" />
-          <div className="wiki-skeleton h-5 w-24" />
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="wiki-skeleton h-5 w-16" />
-          <div className="wiki-skeleton h-5 w-16" />
-          <div className="wiki-skeleton h-5 w-16" />
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border/80">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="h-6 w-6 rounded" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-7 w-14" />
+            <Skeleton className="h-8 w-8 rounded-md" />
+          </div>
         </div>
       </header>
 
-      {/* Title skeleton */}
-      <div className="wiki-skeleton h-8 w-48 mb-3" />
-      <div className="wiki-skeleton h-4 w-72 mb-6" />
-
-      {/* Grid content */}
-      <div className="wiki-content-grid">
-        {/* Main body skeleton */}
-        <div className="min-w-0 space-y-4">
+      <main className="mx-auto max-w-4xl px-5 py-12 sm:px-6 sm:py-16">
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-14 w-14 rounded-full" />
           <div className="space-y-2">
-            <div className="wiki-skeleton h-4 w-full" />
-            <div className="wiki-skeleton h-4 w-5/6" />
-            <div className="wiki-skeleton h-4 w-4/6" />
-          </div>
-
-          <div className="pt-4">
-            <div className="wiki-skeleton h-6 w-40 mb-3" />
-            <div className="space-y-2">
-              <div className="wiki-skeleton h-4 w-full" />
-              <div className="wiki-skeleton h-4 w-10/12" />
-              <div className="wiki-skeleton h-4 w-3/4" />
-            </div>
-          </div>
-
-          <div className="pt-4">
-            <div className="wiki-skeleton h-6 w-36 mb-3" />
-            <div className="space-y-2">
-              <div className="wiki-skeleton h-4 w-full" />
-              <div className="wiki-skeleton h-4 w-11/12" />
-              <div className="wiki-skeleton h-4 w-4/5" />
-            </div>
+            <Skeleton className="h-7 w-44" />
+            <Skeleton className="h-3.5 w-32" />
           </div>
         </div>
 
-        {/* Infobox skeleton */}
-        <aside className="wiki-infobox">
-          <div className="p-3 border-b border-[var(--wiki-border)]">
-            <div className="wiki-skeleton h-5 w-28 mx-auto" />
+        <div className="mt-6 space-y-2">
+          <Skeleton className="h-4 w-full max-w-xl" />
+          <Skeleton className="h-4 w-4/5 max-w-lg" />
+        </div>
+
+        <div className="mt-12 space-y-3">
+          <Skeleton className="h-3.5 w-24" />
+          <div className="flex flex-wrap gap-1.5">
+            <Skeleton className="h-6 w-16" />
+            <Skeleton className="h-6 w-14" />
+            <Skeleton className="h-6 w-20" />
+            <Skeleton className="h-6 w-16" />
           </div>
-          <div className="p-4 flex flex-col items-center">
-            <div className="wiki-skeleton h-32 w-32 rounded-full mb-3" />
-            <div className="wiki-skeleton h-3 w-20" />
+        </div>
+
+        <div className="mt-14 space-y-4">
+          <div className="flex justify-between">
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="h-3.5 w-24" />
           </div>
-          <div className="p-3 space-y-2 border-t border-[var(--wiki-border-light)]">
-            <div className="wiki-skeleton h-4 w-full" />
-            <div className="wiki-skeleton h-4 w-4/5" />
-            <div className="wiki-skeleton h-4 w-3/4" />
+          <div className="divide-y divide-border/80 border-y border-border/80">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="space-y-2 py-5">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-4 w-full max-w-lg" />
+              </div>
+            ))}
           </div>
-        </aside>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }

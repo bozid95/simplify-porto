@@ -1,58 +1,35 @@
-export default function NoteDetailLoading() {
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function ArticleDetailLoading() {
   return (
-    <main data-mode="nostalgia">
-      {/* Header skeleton */}
-      <header className="wiki-header flex items-center justify-between pb-3 mb-4">
-        <div className="flex items-center gap-2">
-          <div className="wiki-skeleton h-7 w-7 rounded" />
-          <div className="wiki-skeleton h-5 w-24" />
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="wiki-skeleton h-5 w-16" />
-          <div className="wiki-skeleton h-5 w-16" />
-          <div className="wiki-skeleton h-5 w-16" />
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border/80">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5 sm:px-6">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-8 w-40" />
         </div>
       </header>
 
-      {/* Main Title skeleton */}
-      <div className="wiki-skeleton h-9 w-3/4 mb-2" />
-      <div className="flex gap-4 mb-6 pb-2 border-b border-[var(--wiki-border)]">
-        <div className="wiki-skeleton h-4 w-32" />
-        <div className="wiki-skeleton h-4 w-28" />
-      </div>
+      <main className="mx-auto max-w-4xl px-5 py-12 sm:px-6 sm:py-16">
+        <Skeleton className="mb-8 h-4 w-28" />
 
-      {/* Article Vector 2022 Layout: Left TOC + Content */}
-      <div className="wiki-article-layout my-6">
-        {/* Left TOC Skeleton */}
-        <aside className="wiki-toc-aside">
-          <div className="wiki-toc-sidebar space-y-2 p-3">
-            <div className="wiki-skeleton h-4 w-20 mb-3" />
-            <div className="wiki-skeleton h-3.5 w-full" />
-            <div className="wiki-skeleton h-3.5 w-4/5" />
-            <div className="wiki-skeleton h-3.5 w-5/6" />
-            <div className="wiki-skeleton h-3.5 w-3/4" />
-            <div className="wiki-skeleton h-3.5 w-4/5" />
+        <div className="space-y-3 border-b border-border/80 pb-8">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-9 w-3/4" />
+          <div className="flex gap-2 pt-2">
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-4 w-16" />
           </div>
-        </aside>
+        </div>
 
-        {/* Content Body Skeleton */}
-        <article className="min-w-0 w-full space-y-4">
-          <div className="space-y-2.5">
-            <div className="wiki-skeleton h-4 w-full" />
-            <div className="wiki-skeleton h-4 w-11/12" />
-            <div className="wiki-skeleton h-4 w-4/5" />
-            <div className="wiki-skeleton h-4 w-full" />
-            <div className="wiki-skeleton h-4 w-3/4" />
-          </div>
-
-          <div className="pt-4 space-y-2.5">
-            <div className="wiki-skeleton h-6 w-52 mb-3" />
-            <div className="wiki-skeleton h-4 w-full" />
-            <div className="wiki-skeleton h-4 w-10/12" />
-            <div className="wiki-skeleton h-4 w-5/6" />
-          </div>
-        </article>
-      </div>
-    </main>
+        <div className="mt-8 space-y-3">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+        </div>
+      </main>
+    </div>
   );
 }
