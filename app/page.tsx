@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,6 +9,29 @@ import { WikiHeader } from "@/components/layout/wiki-header";
 import { GithubIcon, LinkedinIcon, ThreadsIcon } from "@/components/icons";
 import { SITE_URL } from "@/lib/config/site";
 import { getInitials, truncateText } from "@/lib/format";
+import { buildSocialMetadata, getPublicProfile } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getPublicProfile();
+  const title = `${profile.name} — ${profile.tagline}`;
+  const description = truncateText(profile.bio, 160);
+
+  return {
+    title: {
+      absolute: title,
+    },
+    description,
+    alternates: {
+      canonical: "/",
+    },
+    ...buildSocialMetadata({
+      title,
+      description,
+      url: "/",
+      type: "website",
+    }),
+  };
+}
 
 interface SocialLinks {
   github?: string;
@@ -34,15 +58,15 @@ export default async function Home({
   searchParams: Promise<{ mode?: string }>;
 }) {
   const { mode } = await searchParams;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [
-    { data: profile },
+    profile,
     { data: projects },
     { count: totalProjects },
     { count: totalArticles },
   ] = await Promise.all([
-    supabase.from("profiles").select("*").single(),
+    getPublicProfile(),
     supabase
       .from("projects")
       .select("id, slug, title, description")
@@ -60,11 +84,11 @@ export default async function Home({
       .eq("published", true),
   ]);
 
-  const name = profile?.name || "Your Name";
-  const tagline = profile?.tagline || "Software Developer";
-  const bio = profile?.bio || "Hello! I build things on the internet.";
-  const avatarUrl = profile?.avatar_url || "";
-  const socialLinks: SocialLinks = (profile?.social_links as SocialLinks) || {};
+  const name = profile.name;
+  const tagline = profile.tagline;
+  const bio = profile.bio;
+  const avatarUrl = profile.avatar_url;
+  const socialLinks: SocialLinks = profile.social_links;
   const emailHref = socialLinks.email ? `mailto:${socialLinks.email}` : "";
 
   const socialItemCandidates: SocialItemCandidate[] = [
@@ -98,10 +122,12 @@ export default async function Home({
     (item): item is SocialItem => Boolean(item.href),
   );
 
+  const personId = `${SITE_URL}/#person`;
   const personJsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "Person",
+      "@id": personId,
       name,
       jobTitle: tagline || "Backend Developer",
       description: bio,
@@ -118,6 +144,9 @@ export default async function Home({
       name: `${name} — Portfolio & Notes`,
       url: SITE_URL,
       description: bio,
+      author: {
+        "@id": personId,
+      },
     },
   ];
 
@@ -201,7 +230,7 @@ export default async function Home({
             {avatarUrl && (
               <div className="wiki-infobox-image">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={avatarUrl} alt={name} />
+                <img src={avatarUrl} alt={name} decoding="async" />
                 <div className="mt-1.5 text-xs text-[var(--wiki-muted)]">
                   Profile photograph
                 </div>

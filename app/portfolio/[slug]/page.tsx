@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { WikiTableOfContents } from "@/components/wiki-toc";
@@ -12,6 +12,7 @@ import { WikiHeader } from "@/components/layout/wiki-header";
 import { GithubIcon } from "@/components/icons";
 import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
 import { normalizeExternalUrl } from "@/lib/format";
+import { buildSocialMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -19,10 +20,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   let { data: project } = await supabase
     .from("projects")
-    .select("id, slug, title, description, image_url")
+    .select("id, slug, title, description, image_url, tech_stack")
     .eq("slug", slug)
     .eq("visibility", "public")
     .single();
@@ -33,7 +34,7 @@ export async function generateMetadata({
   ) {
     const { data: projectById } = await supabase
       .from("projects")
-      .select("id, slug, title, description, image_url")
+      .select("id, slug, title, description, image_url, tech_stack")
       .eq("id", slug)
       .eq("visibility", "public")
       .single();
@@ -42,37 +43,33 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: `Portfolio — ${DEFAULT_AUTHOR}`,
+      title: "Project Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
   const canonicalPath = `/portfolio/${project.slug || project.id}`;
+  const description =
+    project.description ||
+    `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`;
 
   return {
     title: project.title,
-    description:
-      project.description ||
-      `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`,
+    description,
+    keywords: project.tech_stack?.length ? project.tech_stack : undefined,
     alternates: {
       canonical: canonicalPath,
     },
-    openGraph: {
+    ...buildSocialMetadata({
       title: project.title,
-      description:
-        project.description ||
-        `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`,
+      description,
       url: canonicalPath,
       type: "website",
       images: project.image_url ? [project.image_url] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: project.title,
-      description:
-        project.description ||
-        `Project case study: ${project.title} by ${DEFAULT_AUTHOR}`,
-      images: project.image_url ? [project.image_url] : undefined,
-    },
+    }),
   };
 }
 
@@ -85,7 +82,7 @@ export default async function ProjectDetailPage({
 }) {
   const { slug } = await params;
   const { mode } = await searchParams;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   let { data: project } = await supabase
     .from("projects")
@@ -105,6 +102,11 @@ export default async function ProjectDetailPage({
       .eq("visibility", "public")
       .single();
     project = projectById;
+
+    if (project?.slug) {
+      const suffix = mode === "modern" ? "?mode=modern" : "";
+      permanentRedirect(`/portfolio/${project.slug}${suffix}`);
+    }
   }
 
   if (!project) notFound();
@@ -121,7 +123,7 @@ export default async function ProjectDetailPage({
       name: project.title,
       description: project.description || project.title,
       url: projectCanonicalUrl,
-      image: project.image_url || undefined,
+      image: project.image_url || `${SITE_URL}/opengraph-image`,
       dateCreated: project.created_at,
       dateModified: project.updated_at || project.created_at,
       author: {
@@ -186,7 +188,7 @@ export default async function ProjectDetailPage({
             {project.image_url && (
               <figure className="wiki-thumb-right">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={project.image_url} alt={project.title} />
+                <img src={project.image_url} alt={project.title} decoding="async" />
                 <figcaption className="wiki-thumb-caption">
                   {project.title}
                 </figcaption>
@@ -340,6 +342,7 @@ export default async function ProjectDetailPage({
             <img
               src={project.image_url}
               alt={project.title}
+              decoding="async"
               className="h-auto max-h-[460px] w-full object-cover"
             />
           </div>

@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WikiHeader } from "@/components/layout/wiki-header";
+import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
 import { formatShortDate, truncateText } from "@/lib/format";
+import { buildSocialMetadata } from "@/lib/seo";
+
+const NOTES_DESCRIPTION =
+  "Archive of engineering notes, system design patterns, and programming tutorials by Widodo.";
 
 export const metadata: Metadata = {
   title: "Notes & Tech Articles",
-  description:
-    "Archive of engineering notes, system design patterns, and programming tutorials by Widodo.",
+  description: NOTES_DESCRIPTION,
   alternates: {
     canonical: "/notes",
   },
-  openGraph: {
-    title: "Notes & Tech Articles — Widodo",
-    description:
-      "Archive of engineering notes, system design patterns, and programming tutorials by Widodo.",
+  ...buildSocialMetadata({
+    title: `Notes & Tech Articles — ${DEFAULT_AUTHOR}`,
+    description: NOTES_DESCRIPTION,
     url: "/notes",
-  },
+  }),
 };
 
 export default async function BlogPage({
@@ -28,16 +31,48 @@ export default async function BlogPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   const { mode } = await searchParams;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: articles } = await supabase
     .from("articles")
-    .select("*")
+    .select("id, slug, title, excerpt, tags, created_at")
     .eq("published", true)
     .order("created_at", { ascending: false });
+
+  const notesJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: `Notes & Tech Articles — ${DEFAULT_AUTHOR}`,
+      description: NOTES_DESCRIPTION,
+      url: `${SITE_URL}/notes`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Notes",
+          item: `${SITE_URL}/notes`,
+        },
+      ],
+    },
+  ];
 
   if (mode !== "modern") {
     return (
       <main data-mode="nostalgia">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(notesJsonLd) }}
+        />
         <WikiHeader
           title="Notes & Articles"
           active="notes"
@@ -55,9 +90,9 @@ export default async function BlogPage({
             {articles.map((article) => (
               <article key={article.id} className="wiki-entry">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="wiki-entry-title">
+                  <h2 className="wiki-entry-title">
                     <Link href={`/notes/${article.slug}`}>{article.title}</Link>
-                  </span>
+                  </h2>
                   <span
                     suppressHydrationWarning
                     className="text-xs text-[var(--wiki-muted)]"
@@ -103,6 +138,10 @@ export default async function BlogPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(notesJsonLd) }}
+      />
       <SiteHeader active="notes" wikiHref="/notes" />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">

@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
 export const alt = "Widodo — Backend Developer";
 export const size = {
   width: 1200,
@@ -17,35 +16,34 @@ export default function OpenGraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#0a0a0c",
-        backgroundImage:
-          "radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.22), transparent 45%), radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.14), transparent 45%)",
+        backgroundColor: "#faf9f6",
+        border: "1px solid #e6e5e0",
         padding: "72px 80px",
-        color: "#fafafa",
+        color: "#141517",
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
         <div
           style={{
-            width: "48px",
-            height: "48px",
-            borderRadius: "12px",
-            backgroundColor: "#fafafa",
-            color: "#0a0a0c",
+            width: "44px",
+            height: "44px",
+            borderRadius: "8px",
+            backgroundColor: "#141517",
+            color: "#faf9f6",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "26px",
-            fontWeight: 800,
+            fontSize: "22px",
+            fontWeight: 700,
           }}
         >
           W
         </div>
         <span
           style={{
-            fontSize: "22px",
-            color: "#a1a1aa",
+            fontSize: "20px",
+            color: "#60646c",
             letterSpacing: "0.08em",
             textTransform: "uppercase",
           }}
@@ -54,7 +52,7 @@ export default function OpenGraphImage() {
         </span>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
         <div
           style={{
             fontSize: "68px",
@@ -67,17 +65,17 @@ export default function OpenGraphImage() {
         </div>
         <div
           style={{
-            fontSize: "34px",
-            color: "#d4d4d8",
+            fontSize: "32px",
+            color: "#3f3f46",
             fontWeight: 500,
           }}
         >
-          Backend Developer &amp; Systems Engineer
+          Backend Developer
         </div>
         <div
           style={{
             fontSize: "22px",
-            color: "#a1a1aa",
+            color: "#60646c",
             maxWidth: "880px",
             lineHeight: 1.45,
           }}
@@ -87,22 +85,25 @@ export default function OpenGraphImage() {
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-        {["NestJS", "Go", "PostgreSQL", "Redis", "Docker"].map((tech) => (
-          <div
-            key={tech}
-            style={{
-              padding: "8px 18px",
-              borderRadius: "999px",
-              border: "1px solid rgba(255,255,255,0.16)",
-              backgroundColor: "rgba(255,255,255,0.06)",
-              fontSize: "18px",
-              color: "#e4e4e7",
-            }}
-          >
-            {tech}
-          </div>
-        ))}
+      <div
+        style={{
+          display: "flex",
+          gap: "24px",
+          fontSize: "18px",
+          color: "#60646c",
+          borderTop: "1px solid #e6e5e0",
+          paddingTop: "24px",
+        }}
+      >
+        <span>NestJS</span>
+        <span>·</span>
+        <span>PostgreSQL</span>
+        <span>·</span>
+        <span>Prisma</span>
+        <span>·</span>
+        <span>Redis</span>
+        <span>·</span>
+        <span>Docker</span>
       </div>
     </div>,
     {

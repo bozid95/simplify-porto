@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WikiHeader } from "@/components/layout/wiki-header";
+import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
 import { normalizeExternalUrl, truncateText } from "@/lib/format";
+import { buildSocialMetadata } from "@/lib/seo";
+
+const PORTFOLIO_DESCRIPTION =
+  "Showcase of backend systems, cloud architectures, client projects, and open-source applications built by Widodo.";
 
 export const metadata: Metadata = {
   title: "Engineering Portfolio & Projects",
-  description:
-    "Showcase of backend systems, cloud architectures, client projects, and open-source applications built by Widodo.",
+  description: PORTFOLIO_DESCRIPTION,
   alternates: {
     canonical: "/portfolio",
   },
-  openGraph: {
-    title: "Engineering Portfolio & Projects — Widodo",
-    description:
-      "Showcase of backend systems, cloud architectures, client projects, and open-source applications built by Widodo.",
+  ...buildSocialMetadata({
+    title: `Engineering Portfolio & Projects — ${DEFAULT_AUTHOR}`,
+    description: PORTFOLIO_DESCRIPTION,
     url: "/portfolio",
-  },
+  }),
 };
 
 export default async function PortfolioPage({
@@ -28,16 +31,48 @@ export default async function PortfolioPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   const { mode } = await searchParams;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: projects } = await supabase
     .from("projects")
-    .select("*")
+    .select("id, slug, title, description, image_url, tech_stack, live_url, repo_url")
     .eq("visibility", "public")
     .order("sort_order", { ascending: true });
+
+  const portfolioJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: `Engineering Portfolio & Projects — ${DEFAULT_AUTHOR}`,
+      description: PORTFOLIO_DESCRIPTION,
+      url: `${SITE_URL}/portfolio`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Portfolio",
+          item: `${SITE_URL}/portfolio`,
+        },
+      ],
+    },
+  ];
 
   if (mode !== "modern") {
     return (
       <main data-mode="nostalgia">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(portfolioJsonLd) }}
+        />
         <WikiHeader
           title="Portfolio"
           active="projects"
@@ -68,6 +103,10 @@ export default async function PortfolioPage({
                         <img
                           src={project.image_url}
                           alt={project.title}
+                          width={128}
+                          height={80}
+                          loading="lazy"
+                          decoding="async"
                           className="h-32 w-full object-cover sm:h-20 sm:w-32"
                         />
                       </Link>
@@ -75,13 +114,13 @@ export default async function PortfolioPage({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="wiki-entry-title">
+                        <h2 className="wiki-entry-title">
                           <Link
                             href={`/portfolio/${project.slug || project.id}`}
                           >
                             {project.title}
                           </Link>
-                        </span>
+                        </h2>
                         <span className="text-xs text-[var(--wiki-muted)]">
                           <Link
                             href={`/portfolio/${project.slug || project.id}`}
@@ -152,6 +191,10 @@ export default async function PortfolioPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(portfolioJsonLd) }}
+      />
       <SiteHeader active="projects" wikiHref="/portfolio" />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
@@ -181,6 +224,8 @@ export default async function PortfolioPage({
                     <img
                       src={project.image_url}
                       alt={project.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </div>

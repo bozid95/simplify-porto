@@ -8,6 +8,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { Suspense } from "react";
+import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import "./globals.css";
 import "highlight.js/styles/github-dark.css";
 
@@ -29,13 +31,11 @@ const fontMono = JetBrains_Mono({
   display: "swap",
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://widodo.my.id";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Widodo — Backend Developer",
-    template: "%s — Widodo",
+    default: `${DEFAULT_AUTHOR} — Backend Developer`,
+    template: `%s — ${DEFAULT_AUTHOR}`,
   },
   description:
     "Personal portfolio and engineering notes of Widodo, a Backend Developer specializing in scalable backend systems, APIs, NestJS, Go, and PostgreSQL.",
@@ -50,33 +50,31 @@ export const metadata: Metadata = {
     "Web Developer Indonesia",
     "Portfolio Widodo",
   ],
-  authors: [{ name: "Widodo", url: BASE_URL }],
-  creator: "Widodo",
-  alternates: {
-    canonical: "/",
-  },
+  authors: [{ name: DEFAULT_AUTHOR, url: SITE_URL }],
+  creator: DEFAULT_AUTHOR,
   verification: {
     google: "yHJFkBLxrqfxNdeLyWl37RVQbvQhvc3u05N2_8frifA",
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: BASE_URL,
-    siteName: "Widodo Portfolio & Notes",
-    title: "Widodo — Backend Developer",
+    url: SITE_URL,
+    siteName: `${DEFAULT_AUTHOR} Portfolio & Notes`,
+    title: `${DEFAULT_AUTHOR} — Backend Developer`,
     description:
       "Personal portfolio and engineering notes of Widodo, Backend Developer.",
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Widodo — Backend Developer",
+    title: `${DEFAULT_AUTHOR} — Backend Developer`,
     description:
       "Personal portfolio and engineering notes of Widodo, Backend Developer.",
+    images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
-    apple: "/icon.svg",
   },
 };
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { WikiTableOfContents } from "@/components/wiki-toc";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { WikiHeader } from "@/components/layout/wiki-header";
 import { DEFAULT_AUTHOR, SITE_URL } from "@/lib/config/site";
 import { formatLongDate } from "@/lib/format";
+import { buildSocialMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -17,45 +18,46 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: article } = await supabase
     .from("articles")
-    .select("slug, title, excerpt, created_at")
+    .select("slug, title, excerpt, tags, created_at, updated_at")
     .eq("slug", slug)
     .eq("published", true)
     .single();
 
   if (!article) {
     return {
-      title: `Notes — ${DEFAULT_AUTHOR}`,
+      title: "Note Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
+  const description =
+    article.excerpt ||
+    `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`;
+  const notePath = `/notes/${article.slug}`;
+
   return {
     title: article.title,
-    description:
-      article.excerpt ||
-      `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`,
+    description,
+    keywords: article.tags?.length ? article.tags : undefined,
     alternates: {
-      canonical: `/notes/${article.slug}`,
+      canonical: notePath,
     },
-    openGraph: {
+    ...buildSocialMetadata({
       title: article.title,
-      description:
-        article.excerpt ||
-        `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`,
-      url: `/notes/${article.slug}`,
+      description,
+      url: notePath,
       type: "article",
       publishedTime: article.created_at,
+      modifiedTime: article.updated_at || article.created_at,
       authors: [DEFAULT_AUTHOR],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: article.title,
-      description:
-        article.excerpt ||
-        `Technical note on ${article.title} by ${DEFAULT_AUTHOR}`,
-    },
+      tags: article.tags?.length ? article.tags : undefined,
+    }),
   };
 }
 
@@ -68,7 +70,7 @@ export default async function ArticlePage({
 }) {
   const { slug } = await params;
   const { mode } = await searchParams;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: article } = await supabase
     .from("articles")
     .select("*")
@@ -87,6 +89,8 @@ export default async function ArticlePage({
       "@type": "TechArticle",
       headline: article.title,
       description: article.excerpt || article.title,
+      url: noteCanonicalUrl,
+      image: `${SITE_URL}/opengraph-image`,
       datePublished: article.created_at,
       dateModified: article.updated_at || article.created_at,
       author: {

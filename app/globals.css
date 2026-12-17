@@ -265,7 +265,7 @@
   }
 
   [data-mode="nostalgia"] h1,
-  [data-mode="nostalgia"] h2,
+  [data-mode="nostalgia"] h2:not(.wiki-entry-title),
   [data-mode="nostalgia"] h3,
   [data-mode="nostalgia"] h4,
   [data-mode="nostalgia"] .wiki-logo,
@@ -714,7 +714,7 @@
     letter-spacing: -0.01em;
   }
 
-  [data-mode="nostalgia"] h2 {
+  [data-mode="nostalgia"] h2:not(.wiki-entry-title) {
     font-family: var(--font-serif), "Linux Libertine", Georgia, Times, serif;
     font-size: 1.375rem;
     font-weight: 400;
@@ -808,6 +808,7 @@
   }
 
   [data-mode="nostalgia"] .wiki-entry-title {
+    margin: 0;
     font-weight: 600;
     font-size: 1.05em;
   }

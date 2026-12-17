@@ -16,8 +16,6 @@ function MermaidDiagram({ chart }: { chart: string }) {
 
   useEffect(() => {
     let isMounted = true;
-    setIsRendering(true);
-    setError(null);
 
     const renderChart = async () => {
       try {
@@ -315,7 +313,13 @@ const markdownComponents: Components = {
     return (
       <figure className="wiki-thumb-right">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt || ""} {...props} />
+        <img
+          src={src}
+          alt={alt || ""}
+          loading="lazy"
+          decoding="async"
+          {...props}
+        />
         {alt && <figcaption className="wiki-thumb-caption">{alt}</figcaption>}
       </figure>
     );
